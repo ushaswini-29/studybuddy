@@ -1,0 +1,59 @@
+# 📚 StudyBuddy — AI-Powered Topic-Wise Quiz Generator
+
+StudyBuddy turns your study notes into an interactive practice quiz. Upload a PDF (or paste text directly), and it identifies the key topics in your notes and generates multiple-choice questions for each one — complete with scoring and topic-wise performance feedback so you know exactly what to revise.
+
+## Features
+
+- **Flexible input** — upload a PDF or paste notes directly as text
+- **AI-generated quizzes** — uses Google's Gemini API to identify topics and generate multiple-choice questions with structured JSON output
+- **Interactive quiz flow** — one question at a time, with progress tracking
+- **Detailed scoring** — full review screen showing every option, with your answer and the correct answer clearly marked
+- **Topic-wise feedback** — color-coded breakdown (🔴🟡🟢) showing which topics need more revision
+- **Resilient to AI quirks** — automatic retries when the AI returns malformed JSON, and friendly error messages for API rate limits or server overload
+- **Bring-your-own API key** — users can optionally use their own free Gemini API key for unlimited personal use, with automatic fallback to a default key
+
+## Tech Stack
+
+- **Python**
+- **Streamlit** — web UI and interactive state management
+- **Google Gemini API** (`gemini-2.5-flash`) — quiz generation
+- **pypdf** — PDF text extraction
+
+## How It Works
+
+1. Notes (PDF or pasted text) are converted into plain text
+2. The text is sent to Gemini with a structured prompt requesting topic-wise MCQs in JSON format
+3. The JSON response is parsed and flattened into a list of individual questions
+4. Streamlit's session state drives a one-question-at-a-time quiz experience
+5. After the quiz, answers are scored against the correct answers, grouped by topic, and displayed with a full breakdown
+
+## Engineering Notes
+
+A few real-world problems came up while building this, and the solutions are part of the app's design rather than just bug fixes:
+
+- **Unreliable JSON output**: LLMs occasionally return malformed JSON (trailing commas, truncation). The app retries generation up to 3 times and saves the raw failed output for debugging if all attempts fail.
+- **Shared API quota risk**: a single API key shared across all users of a deployed app can be exhausted quickly by one heavy user. The app supports an optional user-provided API key, falling back to a default key only when needed.
+- **Rate limits and server load**: the app distinguishes between quota-exceeded errors and temporary server overload, showing the user an appropriate, actionable message instead of a raw stack trace.
+
+## Running Locally
+
+```bash
+# Clone the repo
+git clone https://github.com/ushaswini-29/studybuddy.git
+cd studybuddy
+
+# Create and activate a virtual environment
+python3 -m venv venv
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Add your Gemini API key
+echo "GEMINI_API_KEY=your_key_here" > .env
+
+# Run the app
+streamlit run main.py
+```
+
+Get a free Gemini API key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey).
